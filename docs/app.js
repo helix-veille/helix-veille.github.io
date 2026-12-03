@@ -233,7 +233,8 @@ ${coordBlock()}`
     label: "Candidature (avec vos réponses)", for: "ao",
     when: "Après avoir rempli le questionnaire du haut : le mail reprend vos réponses. L'offre officielle se dépose sur la plateforme de l'acheteur ; ce mail l'accompagne ou répond à une demande de devis.",
     build: o => {
-      const r = repOf(o), L = [];
+      const r0 = repOf(o), askIds = r0.ask || [], r = { ...r0 }; askIds.forEach(k => { delete r[k]; }); const L = [];
+      const qs = QUESTIONS_AO.filter(q => askIds.includes(q.id) && q.ask).map(q => "• " + q.ask);
       const list = a => (a || []).join(", ");
       if (r.lots) L.push("• Lot(s) : " + r.lots);
       if (r.agents) L.push("• Effectif proposé : " + r.agents);
@@ -255,11 +256,11 @@ Helix Sécurité a l'honneur de vous présenter sa candidature pour votre consul
 Société de sécurité privée basée à Brignoles, nous sommes spécialisés dans ${metier(o)} et intervenons dans tout le Var.
 
 ${visite}Notre proposition en bref :
-${L.length ? L.join("\n") : "• [Complétez le questionnaire en haut de la fiche]"}
+${L.length ? L.join("\n") : qs.length ? "• Nous finaliserons notre proposition dès réception de vos précisions." : "• [Complétez le questionnaire en haut de la fiche]"}
 ${prix ? "\nPrix : " + prix + ", conformément au bordereau de prix joint.\n" : ""}
 ${METHODE}
 ${r.refs ? "\nRéférences similaires :\n" + r.refs.split(/\n+/).map(x => "• " + x.trim()).filter(x => x.length > 2).join("\n") + "\n" : ""}${r.plus ? "\nCe qui nous distingue : " + r.plus + "\n" : ""}
-${ok.length ? "Pièces administratives jointes : " + list(ok) + ".\n" : ""}Notre offre complète (mémoire technique, bordereau de prix et acte d'engagement) est déposée sur votre plateforme avant la date limite${o.limite ? " du " + fmtDT(o.limite) : ""}.
+${qs.length ? "Pour vous faire la proposition la plus juste, pourriez-vous nous préciser :\n" + qs.join("\n") + "\n\n" : ""}${ok.length ? "Pièces administratives jointes : " + list(ok) + ".\n" : ""}Notre offre complète (mémoire technique, bordereau de prix et acte d'engagement) est déposée sur votre plateforme avant la date limite${o.limite ? " du " + fmtDT(o.limite) : ""}.
 
 Nous restons à votre disposition pour toute précision ou pour une visite de site.
 
@@ -469,24 +470,24 @@ async function downloadPlaque(k) {
 //  QUESTIONNAIRE DE RÉPONSE (posé quand on accepte un appel d'offres)
 // =====================================================================
 const QUESTIONS_AO = [
-  { id: "lots", label: "Lot(s) visé(s)", type: "text", ph: "ex. Lot 1 · gardiennage (ou « marché unique »)" },
-  { id: "visite", label: "Visite du site", type: "select", opts: ["", "Faite", "Prévue", "Obligatoire : à demander", "Non demandée par l'acheteur"] },
-  { id: "agents", label: "Nombre d'agents proposés", type: "text", ph: "ex. 2 agents titulaires + 1 remplaçant" },
-  { id: "qualifs", label: "Qualifications des agents", type: "checks", opts: ["Carte pro CNAPS (tous)", "CQP / TFP APS", "SSIAP 1", "SSIAP 2", "Agent cynophile", "SST (secourisme)", "Habilitation électrique H0B0"] },
-  { id: "horaires", label: "Horaires / volume prévus", type: "text", ph: "ex. nuits 19h-7h, 7j/7, environ 4 400 h/an" },
-  { id: "demarrage", label: "Démarrage possible le", type: "date" },
-  { id: "taux", label: "Taux horaire HT (jour, semaine)", type: "text", ph: "ex. 24,50 € HT" },
-  { id: "majo", label: "Majorations nuit / dimanche / férié", type: "text", ph: "ex. nuit +10 %, dimanche +10 %, férié +100 %" },
+  { id: "lots", ask: "Quels lots sont concernés, et peut-on répondre à un seul lot ?", label: "Lot(s) visé(s)", type: "text", ph: "ex. Lot 1 · gardiennage (ou « marché unique »)" },
+  { id: "visite", ask: "Une visite du site est-elle possible (ou obligatoire), et à quelles dates ?", label: "Visite du site", type: "select", opts: ["", "Faite", "Prévue", "Obligatoire : à demander", "Non demandée par l'acheteur"] },
+  { id: "agents", ask: "Combien d'agents souhaitez-vous, par poste et au total ?", label: "Nombre d'agents proposés", type: "text", ph: "ex. 2 agents titulaires + 1 remplaçant" },
+  { id: "qualifs", ask: "Quelles qualifications exigez-vous pour les agents (APS, SSIAP 1 ou 2, cynophile, secourisme…) ?", label: "Qualifications des agents", type: "checks", opts: ["Carte pro CNAPS (tous)", "CQP / TFP APS", "SSIAP 1", "SSIAP 2", "Agent cynophile", "SST (secourisme)", "Habilitation électrique H0B0"] },
+  { id: "horaires", ask: "Quels sont les horaires, les jours concernés et le volume d'heures prévu ?", label: "Horaires / volume prévus", type: "text", ph: "ex. nuits 19h-7h, 7j/7, environ 4 400 h/an" },
+  { id: "demarrage", ask: "À quelle date la prestation doit-elle démarrer, et pour quelle durée ?", label: "Démarrage possible le", type: "date" },
+  { id: "taux", ask: "Avez-vous un budget prévu ou un bordereau de prix à compléter ?", label: "Taux horaire HT (jour, semaine)", type: "text", ph: "ex. 24,50 € HT" },
+  { id: "majo", ask: "Comment souhaitez-vous que les heures de nuit, de dimanche et de jours fériés soient chiffrées ?", label: "Majorations nuit / dimanche / férié", type: "text", ph: "ex. nuit +10 %, dimanche +10 %, férié +100 %" },
   { id: "resp", label: "Responsable du marché (nom, téléphone)", type: "text", ph: "ex. Boumedien Hadjazi · 06…" },
-  { id: "astreinte", label: "Astreinte d'encadrement", type: "select", opts: ["", "Oui, 24h/24 et 7j/7", "Oui, aux heures de la mission", "Non"] },
-  { id: "moyens", label: "Moyens matériels", type: "checks", opts: ["Véhicule d'intervention", "PTI / DATI (travailleur isolé)", "Main courante électronique", "Contrôle des rondes", "Tenues fournies", "Téléphone de poste"] },
-  { id: "reprise", label: "Reprise du personnel en place", type: "select", opts: ["", "Oui, conformément à l'accord du 5 mars 2002 (convention collective)", "Pas de personnel à reprendre", "À vérifier dans le DCE"] },
+  { id: "astreinte", ask: "Attendez-vous une astreinte d'encadrement 24h/24 ?", label: "Astreinte d'encadrement", type: "select", opts: ["", "Oui, 24h/24 et 7j/7", "Oui, aux heures de la mission", "Non"] },
+  { id: "moyens", ask: "Quels moyens matériels attendez-vous (véhicule, protection du travailleur isolé, main courante, contrôle des rondes…) ?", label: "Moyens matériels", type: "checks", opts: ["Véhicule d'intervention", "PTI / DATI (travailleur isolé)", "Main courante électronique", "Contrôle des rondes", "Tenues fournies", "Téléphone de poste"] },
+  { id: "reprise", ask: "Y a-t-il du personnel à reprendre du prestataire actuel ? Si oui, pouvez-vous nous transmettre la liste (ancienneté, qualifications, horaires) ?", label: "Reprise du personnel en place", type: "select", opts: ["", "Oui, conformément à l'accord du 5 mars 2002 (convention collective)", "Pas de personnel à reprendre", "À vérifier dans le DCE"] },
   { id: "refs", label: "Références similaires (client, type de site, durée)", type: "area", full: true, ph: "ex. CHRS L'Étoile (Brignoles) · veille de nuit · depuis 2026" },
-  { id: "pieces", label: "Pièces déjà prêtes", type: "checks", full: true, opts: ["Kbis de moins de 3 mois", "Attestation de vigilance URSSAF (moins de 6 mois)", "Attestation de régularité fiscale", "Assurance RC professionnelle", "Autorisation d'exercer CNAPS (AUT-…)", "Agrément CNAPS des dirigeants", "Cartes professionnelles des agents", "DC1 / DC2 ou DUME", "RIB", "Mémoire technique", "Bordereau de prix (BPU / DPGF) rempli", "Acte d'engagement signé"] },
+  { id: "pieces", ask: "Quelles pièces de candidature exigez-vous exactement ?", label: "Pièces déjà prêtes", type: "checks", full: true, opts: ["Kbis de moins de 3 mois", "Attestation de vigilance URSSAF (moins de 6 mois)", "Attestation de régularité fiscale", "Assurance RC professionnelle", "Autorisation d'exercer CNAPS (AUT-…)", "Agrément CNAPS des dirigeants", "Cartes professionnelles des agents", "DC1 / DC2 ou DUME", "RIB", "Mémoire technique", "Bordereau de prix (BPU / DPGF) rempli", "Acte d'engagement signé"] },
   { id: "plus", label: "Points forts à mettre en avant / remarques", type: "area", full: true, ph: "ex. agents habitués aux publics fragiles, réactivité, entreprise locale…" }
 ];
 const repOf = o => (decisions[o.id] && decisions[o.id].reponses) || {};
-function qAnswered(r) { return QUESTIONS_AO.filter(q => { const v = r[q.id]; return Array.isArray(v) ? v.length : !!(v && String(v).trim()); }).length; }
+function qAnswered(r) { return QUESTIONS_AO.filter(q => { if ((r.ask || []).includes(q.id)) return true; const v = r[q.id]; return Array.isArray(v) ? v.length : !!(v && String(v).trim()); }).length; }
 function renderQuestions(o) {
   const box = $("#aQ");
   if (o.kind !== "ao") { box.hidden = true; return; }
@@ -500,13 +501,15 @@ function renderQuestions(o) {
     ["Acheteur", [o.acheteur, o.ville].filter(Boolean).join(" · ")],
     ["Dépôt de l'offre", o.plateforme ? `<a href="${esc(o.plateforme)}" target="_blank" rel="noopener">Plateforme / DCE ↗</a>` : "voir l'avis"]
   ].map(([k, v]) => `<div><b>${k}</b>${k === "Dépôt de l'offre" ? v : esc(v)}</div>`).join("");
-  const field = q => {
+  const askBox = q => q.ask ? `<label class="qask" title="${esc(q.ask)}"><input type="checkbox" data-ask="${q.id}" ${(r.ask || []).includes(q.id) ? "checked" : ""}> ❓ On ne sait pas : à demander à l'acheteur</label>` : "";
+  const field0 = q => {
     const v = r[q.id];
     if (q.type === "checks") return `<div class="fld ${q.full ? "full" : ""}"><label>${esc(q.label)}</label><div class="qchecks">${q.opts.map(op => `<label><input type="checkbox" data-q="${q.id}" value="${esc(op)}" ${(v || []).includes(op) ? "checked" : ""}>${esc(op)}</label>`).join("")}</div></div>`;
     if (q.type === "select") return `<div class="fld"><label>${esc(q.label)}</label><select data-q="${q.id}">${q.opts.map(op => `<option ${v === op ? "selected" : ""}>${esc(op)}</option>`).join("")}</select></div>`;
     if (q.type === "area") return `<div class="fld ${q.full ? "full" : ""}"><label>${esc(q.label)}</label><textarea data-q="${q.id}" placeholder="${esc(q.ph || "")}">${esc(v || "")}</textarea></div>`;
     return `<div class="fld"><label>${esc(q.label)}</label><input type="${q.type}" data-q="${q.id}" value="${esc(v || "")}" placeholder="${esc(q.ph || "")}"></div>`;
   };
+  const field = q => { const asked = (r.ask || []).includes(q.id); return field0(q).replace(/^<div class="fld( full)?"/, m => m.replace('class="fld', `class="fld${asked ? " asked" : ""}`)).replace(/<\/div>$/, askBox(q) + "</div>"); };
   box.innerHTML = `<h3>Avant de répondre : les conditions et vos réponses</h3>
     <div class="cond">${cond}</div>
     <div class="warn"><b>À vérifier dans le dossier (DCE) :</b> le règlement de consultation liste les pièces exigées et les critères de notation (souvent prix et valeur technique). Pour un marché de sécurité privée, les acheteurs demandent presque toujours <b>l'autorisation d'exercer délivrée par le CNAPS</b> et <b>l'agrément des dirigeants</b>. Beaucoup de marchés imposent aussi la <b>reprise du personnel</b> du titulaire sortant et parfois une <b>visite obligatoire</b>.${o.hab ? " <b>Ce marché parle d'habilitation : vérifiez les exigences avant de répondre.</b>" : ""}</div>
@@ -517,8 +520,9 @@ function renderQuestions(o) {
 let qTimer = null;
 function saveAnswer(el) {
   const o = current; if (!o || !decisions[o.id]) return;
-  const r = { ...repOf(o) }, id = el.dataset.q;
-  if (el.type === "checkbox") r[id] = [...document.querySelectorAll(`#aQ input[data-q="${id}"]:checked`)].map(x => x.value);
+  const r = { ...repOf(o) }, id = el.dataset.q || el.dataset.ask;
+  if (el.dataset.ask) { r.ask = [...document.querySelectorAll("#aQ input[data-ask]:checked")].map(x => x.dataset.ask); el.closest(".fld").classList.toggle("asked", el.checked); }
+  else if (el.type === "checkbox") r[id] = [...document.querySelectorAll(`#aQ input[data-q="${id}"]:checked`)].map(x => x.value);
   else r[id] = el.value;
   decisions[o.id] = { ...decisions[o.id], reponses: r };
   $("#qProg").textContent = qAnswered(r) + "/" + QUESTIONS_AO.length + " questions remplies · les réponses sont enregistrées automatiquement et partagées.";
@@ -1041,7 +1045,7 @@ function confirmUndo(btn) {
   return false;
 }
 document.addEventListener("change", async e => {
-  if (e.target.dataset && e.target.dataset.q && e.target.closest("#aQ") && (e.target.type === "checkbox" || e.target.tagName === "SELECT" || e.target.type === "date")) { saveAnswer(e.target); return; }
+  if (e.target.dataset && (e.target.dataset.q || e.target.dataset.ask) && e.target.closest("#aQ") && (e.target.type === "checkbox" || e.target.tagName === "SELECT" || e.target.type === "date")) { saveAnswer(e.target); return; }
   if (e.target.id === "fst") { F.st = e.target.value; render(); }
   if (e.target.id === "fsort") { F.sort = e.target.value; render(); }
   if (e.target.id === "est") { FX().st = e.target.value; FX().limit = 60; render(); }
