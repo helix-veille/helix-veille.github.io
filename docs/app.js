@@ -45,7 +45,7 @@ const store = {
     this.sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
     const { data } = await this.sb.auth.getSession();
     this.user = data.session?.user || null;
-    return !!this.user;
+    return true; // accès libre, sans connexion
   },
   async sendCode(email) {
     const { error } = await this.sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.href.split("#")[0] } });
@@ -64,8 +64,6 @@ const store = {
   saveLocal() { try { localStorage.setItem("helix-veille", JSON.stringify({ decisions, settings })); } catch (e) { } },
   async loadAll() {
     if (this.mode === "local") return;
-    const ok = await this.sb.rpc("est_membre");
-    if (ok.data !== true) { const e = new Error("non autorisé"); e.code = "non_membre"; throw e; }
     const mb = await this.sb.from("membres").select("email,prenom");
     (mb.data || []).forEach(m => { CFG.users = CFG.users || {}; if (m.prenom) CFG.users[m.email.toLowerCase()] = m.prenom; });
     const { data, error } = await this.sb.from("decisions").select("*");
@@ -999,7 +997,7 @@ async function start() {
   }
   $("#login").hidden = true; $("#appMain").hidden = false;
   if (store.mode === "supabase") {
-    $("#btnLogout").hidden = false; setSync("warn", "Connexion…"); store.subscribe(render);
+    $("#btnLogout").hidden = !store.user; setSync("warn", "Connexion…"); store.subscribe(render);
     store.subscribeOffres(o => { if (extra.some(x => x.id === o.id) || live.some(x => x.id === o.id)) return; extra = [...extra, { ...o, kind: o.kind || "ao" }]; if (o.kind !== "prospect") notifyFresh([o]); render(); });
   }
   else setSync("", "Mode local (cet appareil)");
