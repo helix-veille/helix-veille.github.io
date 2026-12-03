@@ -490,6 +490,7 @@ function qAnswered(r) { return QUESTIONS_AO.filter(q => { const v = r[q.id]; ret
 function renderQuestions(o) {
   const box = $("#aQ");
   if (o.kind !== "ao") { box.hidden = true; return; }
+  box.hidden = false;
   const r = repOf(o), n = qAnswered(r);
   const cond = [
     ["Date limite", o.limite ? fmtDT(o.limite) : "voir le DCE"],
