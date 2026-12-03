@@ -170,3 +170,19 @@ footer{margin-top:40px;color:var(--dim);font-size:12px;line-height:1.6;border-to
 .two-f{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fld select.sel{border-radius:12px;padding:11px 13px}
 @media (max-width:860px){.introrow{flex-direction:column}.two-f{grid-template-columns:1fr}}
+
+/* Questionnaire de réponse à un appel d'offres */
+.qbox{border:1px solid var(--gold);border-radius:16px;padding:16px;margin:4px 0 18px;background:rgba(216,172,108,.05)}
+.qbox h3{margin:0 0 4px;color:var(--gold);font-size:17px}
+.qbox .cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0 14px}
+.qbox .cond div{border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:13px}
+.qbox .cond b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.qbox .warn{border:1px solid #8a5a2a;background:rgba(224,140,60,.08);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5;margin-bottom:14px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 16px}
+.qgrid .full{grid-column:1/-1}
+.qgrid select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--text);font:inherit;font-size:14px;width:100%}
+.qgrid textarea{min-height:80px!important}
+.qchecks{display:flex;flex-wrap:wrap;gap:6px}
+.qchecks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:20px;padding:6px 11px;font-size:13px;letter-spacing:0;text-transform:none;color:var(--text);font-weight:500;cursor:pointer}
+.qchecks input{accent-color:var(--gold)}
+.qprog{font-size:13px;color:var(--dim);margin-top:4px}

@@ -229,6 +229,46 @@ Bien cordialement,
 ${coordBlock()}`
     })
   },
+  candidature: {
+    label: "Candidature (avec vos réponses)", for: "ao",
+    when: "Après avoir rempli le questionnaire du haut : le mail reprend vos réponses. L'offre officielle se dépose sur la plateforme de l'acheteur ; ce mail l'accompagne ou répond à une demande de devis.",
+    build: o => {
+      const r = repOf(o), L = [];
+      const list = a => (a || []).join(", ");
+      if (r.lots) L.push("• Lot(s) : " + r.lots);
+      if (r.agents) L.push("• Effectif proposé : " + r.agents);
+      if ((r.qualifs || []).length) L.push("• Qualifications : " + list(r.qualifs));
+      if (r.horaires) L.push("• Organisation et horaires : " + r.horaires);
+      if (r.demarrage) L.push("• Démarrage possible : " + new Date(r.demarrage + "T12:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }));
+      if (r.resp) L.push("• Responsable du marché : " + r.resp + (r.astreinte && r.astreinte !== "Non" ? " (astreinte : " + r.astreinte.replace(/^Oui, /, "") + ")" : ""));
+      if ((r.moyens || []).length) L.push("• Moyens : " + list(r.moyens));
+      if (r.reprise && /^Oui/.test(r.reprise)) L.push("• Reprise du personnel en place : " + r.reprise.replace(/^Oui, /, ""));
+      const prix = [r.taux ? "taux horaire de " + r.taux : "", r.majo ? "majorations : " + r.majo : ""].filter(Boolean).join(" ; ");
+      const visite = r.visite === "Faite" ? "Nous avons visité le site, ce qui nous a permis d'adapter précisément notre proposition.\n\n" : r.visite === "Prévue" ? "Une visite du site est prévue afin d'affiner notre proposition.\n\n" : "";
+      const ok = (r.pieces || []).filter(p => p !== "Mémoire technique" && p !== "Bordereau de prix (BPU / DPGF) rempli" && p !== "Acte d'engagement signé");
+      return {
+        subj: `Candidature Helix Sécurité · « ${o.titre} »`,
+        body: `Madame, Monsieur,
+
+Helix Sécurité a l'honneur de vous présenter sa candidature pour votre consultation « ${o.titre} »${o.id ? " (avis BOAMP n° " + o.id + ")" : ""}.
+
+Société de sécurité privée basée à Brignoles, nous sommes spécialisés dans ${metier(o)} et intervenons dans tout le Var.
+
+${visite}Notre proposition en bref :
+${L.length ? L.join("\n") : "• [Complétez le questionnaire en haut de la fiche]"}
+${prix ? "\nPrix : " + prix + ", conformément au bordereau de prix joint.\n" : ""}
+${METHODE}
+${r.refs ? "\nRéférences similaires :\n" + r.refs.split(/\n+/).map(x => "• " + x.trim()).filter(x => x.length > 2).join("\n") + "\n" : ""}${r.plus ? "\nCe qui nous distingue : " + r.plus + "\n" : ""}
+${ok.length ? "Pièces administratives jointes : " + list(ok) + ".\n" : ""}Notre offre complète (mémoire technique, bordereau de prix et acte d'engagement) est déposée sur votre plateforme avant la date limite${o.limite ? " du " + fmtDT(o.limite) : ""}.
+
+Nous restons à votre disposition pour toute précision ou pour une visite de site.
+
+Bien cordialement,
+
+${coordBlock()}`
+      };
+    }
+  },
   visite: {
     label: "Demande de visite", for: "ao",
     when: "Quand le règlement de consultation prévoit une visite du site, ou pour mieux chiffrer votre offre.",
@@ -425,6 +465,66 @@ async function downloadPlaque(k) {
   a.href = URL.createObjectURL(b); a.download = "Helix-Securite-" + k + ".png"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+// =====================================================================
+//  QUESTIONNAIRE DE RÉPONSE (posé quand on accepte un appel d'offres)
+// =====================================================================
+const QUESTIONS_AO = [
+  { id: "lots", label: "Lot(s) visé(s)", type: "text", ph: "ex. Lot 1 · gardiennage (ou « marché unique »)" },
+  { id: "visite", label: "Visite du site", type: "select", opts: ["", "Faite", "Prévue", "Obligatoire : à demander", "Non demandée par l'acheteur"] },
+  { id: "agents", label: "Nombre d'agents proposés", type: "text", ph: "ex. 2 agents titulaires + 1 remplaçant" },
+  { id: "qualifs", label: "Qualifications des agents", type: "checks", opts: ["Carte pro CNAPS (tous)", "CQP / TFP APS", "SSIAP 1", "SSIAP 2", "Agent cynophile", "SST (secourisme)", "Habilitation électrique H0B0"] },
+  { id: "horaires", label: "Horaires / volume prévus", type: "text", ph: "ex. nuits 19h-7h, 7j/7, environ 4 400 h/an" },
+  { id: "demarrage", label: "Démarrage possible le", type: "date" },
+  { id: "taux", label: "Taux horaire HT (jour, semaine)", type: "text", ph: "ex. 24,50 € HT" },
+  { id: "majo", label: "Majorations nuit / dimanche / férié", type: "text", ph: "ex. nuit +10 %, dimanche +10 %, férié +100 %" },
+  { id: "resp", label: "Responsable du marché (nom, téléphone)", type: "text", ph: "ex. Boumedien Hadjazi · 06…" },
+  { id: "astreinte", label: "Astreinte d'encadrement", type: "select", opts: ["", "Oui, 24h/24 et 7j/7", "Oui, aux heures de la mission", "Non"] },
+  { id: "moyens", label: "Moyens matériels", type: "checks", opts: ["Véhicule d'intervention", "PTI / DATI (travailleur isolé)", "Main courante électronique", "Contrôle des rondes", "Tenues fournies", "Téléphone de poste"] },
+  { id: "reprise", label: "Reprise du personnel en place", type: "select", opts: ["", "Oui, conformément à l'accord du 5 mars 2002 (convention collective)", "Pas de personnel à reprendre", "À vérifier dans le DCE"] },
+  { id: "refs", label: "Références similaires (client, type de site, durée)", type: "area", full: true, ph: "ex. CHRS L'Étoile (Brignoles) · veille de nuit · depuis 2026" },
+  { id: "pieces", label: "Pièces déjà prêtes", type: "checks", full: true, opts: ["Kbis de moins de 3 mois", "Attestation de vigilance URSSAF (moins de 6 mois)", "Attestation de régularité fiscale", "Assurance RC professionnelle", "Autorisation d'exercer CNAPS (AUT-…)", "Agrément CNAPS des dirigeants", "Cartes professionnelles des agents", "DC1 / DC2 ou DUME", "RIB", "Mémoire technique", "Bordereau de prix (BPU / DPGF) rempli", "Acte d'engagement signé"] },
+  { id: "plus", label: "Points forts à mettre en avant / remarques", type: "area", full: true, ph: "ex. agents habitués aux publics fragiles, réactivité, entreprise locale…" }
+];
+const repOf = o => (decisions[o.id] && decisions[o.id].reponses) || {};
+function qAnswered(r) { return QUESTIONS_AO.filter(q => { const v = r[q.id]; return Array.isArray(v) ? v.length : !!(v && String(v).trim()); }).length; }
+function renderQuestions(o) {
+  const box = $("#aQ");
+  if (o.kind !== "ao") { box.hidden = true; return; }
+  const r = repOf(o), n = qAnswered(r);
+  const cond = [
+    ["Date limite", o.limite ? fmtDT(o.limite) : "voir le DCE"],
+    ["Procédure", o.proc || "voir le DCE"],
+    ["Durée", o.duree || "voir le DCE"],
+    ["Montant estimé", o.montant ? o.montant.toLocaleString("fr-FR") + " € HT" : "non publié"],
+    ["Acheteur", [o.acheteur, o.ville].filter(Boolean).join(" · ")],
+    ["Dépôt de l'offre", o.plateforme ? `<a href="${esc(o.plateforme)}" target="_blank" rel="noopener">Plateforme / DCE ↗</a>` : "voir l'avis"]
+  ].map(([k, v]) => `<div><b>${k}</b>${k === "Dépôt de l'offre" ? v : esc(v)}</div>`).join("");
+  const field = q => {
+    const v = r[q.id];
+    if (q.type === "checks") return `<div class="fld ${q.full ? "full" : ""}"><label>${esc(q.label)}</label><div class="qchecks">${q.opts.map(op => `<label><input type="checkbox" data-q="${q.id}" value="${esc(op)}" ${(v || []).includes(op) ? "checked" : ""}>${esc(op)}</label>`).join("")}</div></div>`;
+    if (q.type === "select") return `<div class="fld"><label>${esc(q.label)}</label><select data-q="${q.id}">${q.opts.map(op => `<option ${v === op ? "selected" : ""}>${esc(op)}</option>`).join("")}</select></div>`;
+    if (q.type === "area") return `<div class="fld ${q.full ? "full" : ""}"><label>${esc(q.label)}</label><textarea data-q="${q.id}" placeholder="${esc(q.ph || "")}">${esc(v || "")}</textarea></div>`;
+    return `<div class="fld"><label>${esc(q.label)}</label><input type="${q.type}" data-q="${q.id}" value="${esc(v || "")}" placeholder="${esc(q.ph || "")}"></div>`;
+  };
+  box.innerHTML = `<h3>Avant de répondre : les conditions et vos réponses</h3>
+    <div class="cond">${cond}</div>
+    <div class="warn"><b>À vérifier dans le dossier (DCE) :</b> le règlement de consultation liste les pièces exigées et les critères de notation (souvent prix et valeur technique). Pour un marché de sécurité privée, les acheteurs demandent presque toujours <b>l'autorisation d'exercer délivrée par le CNAPS</b> et <b>l'agrément des dirigeants</b>. Beaucoup de marchés imposent aussi la <b>reprise du personnel</b> du titulaire sortant et parfois une <b>visite obligatoire</b>.${o.hab ? " <b>Ce marché parle d'habilitation : vérifiez les exigences avant de répondre.</b>" : ""}</div>
+    <div class="qgrid">${QUESTIONS_AO.map(field).join("")}</div>
+    <div class="m-actions left"><button class="pill gold" type="button" id="qBuild">✉ Préparer le mail de candidature avec ces réponses</button></div>
+    <p class="qprog" id="qProg">${n}/${QUESTIONS_AO.length} questions remplies · les réponses sont enregistrées automatiquement et partagées.</p>`;
+}
+let qTimer = null;
+function saveAnswer(el) {
+  const o = current; if (!o || !decisions[o.id]) return;
+  const r = { ...repOf(o) }, id = el.dataset.q;
+  if (el.type === "checkbox") r[id] = [...document.querySelectorAll(`#aQ input[data-q="${id}"]:checked`)].map(x => x.value);
+  else r[id] = el.value;
+  decisions[o.id] = { ...decisions[o.id], reponses: r };
+  $("#qProg").textContent = qAnswered(r) + "/" + QUESTIONS_AO.length + " questions remplies · les réponses sont enregistrées automatiquement et partagées.";
+  clearTimeout(qTimer); qTimer = setTimeout(() => store.save({ ...decisions[o.id] }), 700);
+}
+function missingPieces(r) { const q = QUESTIONS_AO.find(x => x.id === "pieces"); return q.opts.filter(p => !(r.pieces || []).includes(p)); }
+
 const tplsFor = o => Object.entries(TEMPLATES).filter(([, t]) => (t.for === "all" || t.for === o.kind) && (!t.grp || t.grp === o.grp));
 
 const CHECK_AO = [
@@ -800,6 +900,7 @@ async function openAccept(id) {
   $("#aKind").textContent = o.kind === "ao" ? "Fiche de réponse · appel d'offres" : "Fiche de prospection";
   $("#aTitle").textContent = o.titre;
   $("#aSub").textContent = [o.acheteur, o.ville, o.limite ? "Date limite : " + fmtDT(o.limite) : ""].filter(Boolean).join(" · ");
+  renderQuestions(o);
   fillMessage(d);
   renderChecklist();
   $("#aNote").value = d.note || "";
@@ -900,6 +1001,14 @@ document.addEventListener("click", async e => {
   }
   if (t.id === "pCopy") { copyPlaque(t.dataset.plaque); return; }
   if (t.id === "pDown") { downloadPlaque(t.dataset.plaque); return; }
+  if (t.id === "qBuild") {
+    const d = decisions[current.id]; const built = withPlaque(TEMPLATES.candidature.build(current), current, "candidature");
+    const nd = { ...d, template: "candidature", subject: built.subj, body: built.body, to_addr: d.to_addr || [current.email, current.email2].filter(Boolean).join(", ") };
+    await store.save(nd); fillMessage(nd);
+    const miss = missingPieces(repOf(current));
+    toast(miss.length ? "Mail prêt. Pièces encore à préparer : " + miss.length : "Mail prêt, toutes les pièces sont cochées", 3500);
+    $("#aSubj").scrollIntoView({ behavior: "smooth", block: "center" }); return;
+  }
   if (t.id === "aCopy") { await copy(`À : ${$("#aTo").value}\nObjet : ${$("#aSubj").value}\n\n${$("#aBody").value}`); return; }
   if (t.dataset.copy) { copy(document.getElementById(t.dataset.copy).textContent); return; }
   if (t.id === "btnAlerts") { $("#topicName").textContent = topic() || "(à renseigner dans ⚙ Coordonnées)"; $("#ovAlerts").classList.add("on"); return; }
@@ -931,6 +1040,7 @@ function confirmUndo(btn) {
   return false;
 }
 document.addEventListener("change", async e => {
+  if (e.target.dataset && e.target.dataset.q && e.target.closest("#aQ") && (e.target.type === "checkbox" || e.target.tagName === "SELECT" || e.target.type === "date")) { saveAnswer(e.target); return; }
   if (e.target.id === "fst") { F.st = e.target.value; render(); }
   if (e.target.id === "fsort") { F.sort = e.target.value; render(); }
   if (e.target.id === "est") { FX().st = e.target.value; FX().limit = 60; render(); }
@@ -941,6 +1051,7 @@ document.addEventListener("change", async e => {
   }
 });
 document.addEventListener("input", e => {
+  if (e.target.dataset && e.target.dataset.q && e.target.closest("#aQ") && e.target.type !== "checkbox") { saveAnswer(e.target); return; }
   if (e.target.id === "fq") { F.q = e.target.value; const p = e.target.selectionStart; render(); const f = $("#fq"); f.focus(); f.setSelectionRange(p, p); }
   if (e.target.id === "eq") { FX().q = e.target.value; FX().limit = 60; const p = e.target.selectionStart; render(); const f = $("#eq"); f.focus(); f.setSelectionRange(p, p); }
   if (["aTo", "aSubj", "aBody", "aNote"].includes(e.target.id)) { updateLinks(); saveDraftSoon(); }
