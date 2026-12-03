@@ -57,7 +57,7 @@ const store = {
     this.user = data.user;
   },
   async logout() { await this.sb.auth.signOut(); location.reload(); },
-  me() { if (!this.user) return ""; const e = (this.user.email || "").toLowerCase(); return (CFG.users || {})[e] || e.split("@")[0]; },
+  me() { if (!this.user) { try { return localStorage.getItem("helix-qui") || ""; } catch (e) { return ""; } } const e = (this.user.email || "").toLowerCase(); return (CFG.users || {})[e] || e.split("@")[0]; },
   loadLocal() {
     try { const j = JSON.parse(localStorage.getItem("helix-veille") || "{}"); decisions = j.decisions || {}; settings = { ...DEFAULT_SETTINGS, ...(j.settings || {}) }; } catch (e) { }
   },
@@ -1094,6 +1094,12 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 //  DÉMARRAGE
 // =====================================================================
 async function start() {
+  if (!store.me()) {
+    const o = document.createElement("div"); o.style.cssText = "position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:20px";
+    o.innerHTML = '<div style="background:#14110d;border:1px solid #c99a5c;border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;color:#fff"><div style="color:#c99a5c;font-weight:800;font-size:18px;margin-bottom:6px">Qui êtes-vous ?</div><p style="font-size:14px;color:#bbb;margin:0 0 16px">Pour savoir qui a accepté, rejeté ou modifié chaque offre. Demandé une seule fois sur cet appareil.</p><div style="display:flex;flex-direction:column;gap:10px"><button class="pill gold" data-qui="Jamael" type="button">Jamael</button><button class="pill gold" data-qui="Boumé" type="button">Boumé</button><button class="pill" data-qui="?" type="button">Autre…</button></div></div>';
+    o.addEventListener("click", e => { const b = e.target.closest("[data-qui]"); if (!b) return; e.stopPropagation(); let n = b.dataset.qui; if (n === "?") { n = (prompt("Votre prénom :") || "").trim(); if (!n) return; } try { localStorage.setItem("helix-qui", n); } catch (_) { } o.remove(); toast("Bonjour " + n); });
+    document.body.appendChild(o);
+  }
   try { [prospects, notes] = await Promise.all([fetch("prospects.json").then(r => r.json()), fetch("notes.json").then(r => r.json())]); } catch (e) { }
   fetch("pistes.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j) return; pistes = j.pistes || []; pisteMaj = j.maj; pisteGroups = j.groupes || {}; render(); }).catch(() => { });
   fetch("etablissements.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (!j) return; etabs = j.etablissements || []; etabMaj = j.maj; etabGroups = j.groupes || {}; render(); }).catch(() => { });
