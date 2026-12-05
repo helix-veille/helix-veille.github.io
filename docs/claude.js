@@ -1,10 +1,10 @@
-// Helix Veille — onglet Claude : discussion avec l'assistant.
+// Helix Veille — onglet Claude : discussion avec l'assistant (sans code d'accès).
 // La page n'appelle pas Claude directement : elle passe par le relais Supabase
 // (supabase/functions/claude), qui garde la clé API.
 
 const CFG = window.HELIX_CONFIG || {};
 const URL_RELAIS = CFG.claudeUrl || (CFG.supabaseUrl ? CFG.supabaseUrl.replace(/\/$/, "") + "/functions/v1/claude" : "");
-const CLE_CODE = "helix-claude-code", CLE_HISTO = "helix-claude-histo";
+const CLE_HISTO = "helix-claude-histo";
 const SUGGESTIONS = [
   "Quelles offres ouvertes valent le coup en priorité ?",
   "Lesquelles ferment cette semaine ?",
@@ -21,10 +21,10 @@ const enHtml = t => esc(t)
   .replace(/(<li>.*<\/li>\n?)+/g, m => "<ul>" + m.replace(/\n/g, "") + "</ul>")
   .replace(/\n{2,}/g, "</p><p>").replace(/\n/g, "<br>");
 
+try { localStorage.removeItem("helix-claude-code"); } catch (e) { }
 let histo = [];
 try { histo = JSON.parse(localStorage.getItem(CLE_HISTO) || "[]"); } catch (e) { histo = []; }
 const sauver = () => { try { localStorage.setItem(CLE_HISTO, JSON.stringify(histo.slice(-40))); } catch (e) { } };
-const code = () => { try { return localStorage.getItem(CLE_CODE) || ""; } catch (e) { return ""; } };
 
 let el = null, contexte = () => "", occupe = false;
 
@@ -40,8 +40,6 @@ function dessiner() {
   const fil = el.querySelector(".ai-fil");
   fil.innerHTML = bulles();
   fil.scrollTop = fil.scrollHeight;
-  el.querySelector(".ai-code").hidden = !!code();
-  el.querySelector(".ai-form").hidden = !code();
   el.querySelector("[data-ai-envoyer]").disabled = occupe;
 }
 
@@ -54,14 +52,13 @@ async function envoyer(question) {
   try {
     const r = await fetch(URL_RELAIS, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-helix-code": code() },
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({ messages: histo, contexte: contexte() })
     });
     const j = await r.json().catch(() => ({}));
-    if (r.status === 401) { try { localStorage.removeItem(CLE_CODE); } catch (e) { } histo.pop(); reponse = null; alert("Code d'accès refusé. Saisissez-le à nouveau."); }
-    else reponse = r.ok ? j.texte : "⚠ " + (j.erreur || "Erreur " + r.status);
+    reponse = r.ok ? j.texte : "⚠ " + (j.erreur || "Erreur " + r.status);
   } catch (e) { reponse = "⚠ Connexion impossible. Vérifiez le réseau."; }
-  if (reponse) histo.push({ role: "assistant", content: reponse });
+  histo.push({ role: "assistant", content: reponse });
   occupe = false; sauver(); dessiner();
 }
 
@@ -74,10 +71,6 @@ function creer() {
       <button class="pill sm" type="button" data-ai-raz>Nouvelle discussion</button>
     </div>
     <div class="ai-fil" aria-live="polite"></div>
-    <form class="ai-code" hidden>
-      <p class="sub">Entrez le code d'accès de l'assistant (une seule fois sur cet appareil).</p>
-      <div class="ai-ligne"><input type="password" autocomplete="off" placeholder="Code d'accès" required><button class="pill gold" type="submit">Valider</button></div>
-    </form>
     <form class="ai-form ai-ligne">
       <textarea rows="2" placeholder="Votre question… (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)"></textarea>
       <button class="pill gold" type="submit" data-ai-envoyer>Envoyer</button>
@@ -85,10 +78,6 @@ function creer() {
   const zone = el.querySelector(".ai-form textarea");
   el.querySelector(".ai-form").addEventListener("submit", e => { e.preventDefault(); const q = zone.value; zone.value = ""; envoyer(q); });
   zone.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); el.querySelector(".ai-form").requestSubmit(); } });
-  el.querySelector(".ai-code").addEventListener("submit", e => {
-    e.preventDefault(); const v = e.target.querySelector("input").value.trim(); if (!v) return;
-    try { localStorage.setItem(CLE_CODE, v); } catch (_) { } e.target.querySelector("input").value = ""; dessiner();
-  });
   el.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.aiSugg) { e.stopPropagation(); envoyer(b.dataset.aiSugg); }
