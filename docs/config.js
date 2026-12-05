@@ -7,6 +7,10 @@ window.HELIX_CONFIG = {
   supabaseUrl: "https://ekekuwbbndgctawbgwau.supabase.co",
   supabaseAnonKey: "sb_publishable_bOvnXRMypgLhKy7gBtAxrA_fB-5-I0Z",    // ← coller ici la « Publishable key » (Supabase → Project Settings → API Keys)
 
+  // Assistant Claude : adresse du relais (Supabase → Edge Functions → claude).
+  // Laissez vide pour utiliser automatiquement <supabaseUrl>/functions/v1/claude.
+  claudeUrl: "",
+
   // Alertes sur téléphone (application ntfy)
   ntfyServer: "https://ntfy.sh",
   ntfyTopic: "",           // laissez vide : le sujet se saisit dans ⚙ Coordonnées (gardé privé)
