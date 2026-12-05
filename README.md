@@ -11,7 +11,7 @@ Toutes les 15 minutes, jour et nuit, GitHub lance `scripts/veille.mjs`, qui :
 3. envoie une **notification ntfy** sur les téléphones pour chaque nouvelle offre ;
 4. enregistre les offres connues dans `data/offres.json`.
 
-L'application **Helix Veille** (page Claude, avec sa base de données) relit `data/offres.json` grâce à une tâche planifiée Claude. On y décide d'accepter ou de rejeter, on y prépare le message et on suit les étapes jusqu'au dépôt.
+L'application **Helix Veille** (site + base de données Supabase) relit `data/offres.json` mis à jour automatiquement. On y décide d'accepter ou de rejeter, on y prépare le message et on suit les étapes jusqu'au dépôt.
 
 ## Réglages
 

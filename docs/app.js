@@ -1,7 +1,6 @@
 // Helix Veille — application principale
 import { fetchOpenOffers, fetchNearby13, CATS, score, daysLeft, kmFrom } from "./boamp.js";
 import { PLAQUES as PLQ, drawPlaque, plaqueBlob } from "./plaques.js";
-import { claudeView } from "./claude.js";
 
 const CFG = window.HELIX_CONFIG || {};
 const $ = s => document.querySelector(s);
@@ -582,7 +581,7 @@ function renderTabs() {
   const nSuivi = Object.values(decisions).filter(d => d.status !== "rejected").length;
   const nEt = etabs.filter(o => statusOf(o.id) === "todo").length;
   const nPi = pistes.filter(o => statusOf(o.id) === "todo").length;
-  const T = [["ao", "Appels d'offres", nAo, nNew], ["ao13", "Bouches-du-Rhône", n13], ["prospect", "À démarcher", nPr], ["etab", "Établissements", nEt], ["piste", "Pistes", nPi], ["suivi", "Suivi des réponses", nSuivi], ["messages", "Modèles de messages", null], ["sources", "Sources", null], ["recrutement", "Recrutement", null], ["claude", "✦ Claude", null]];
+  const T = [["ao", "Appels d'offres", nAo, nNew], ["ao13", "Bouches-du-Rhône", n13], ["prospect", "À démarcher", nPr], ["etab", "Établissements", nEt], ["piste", "Pistes", nPi], ["suivi", "Suivi des réponses", nSuivi], ["messages", "Modèles de messages", null], ["sources", "Sources", null], ["recrutement", "Recrutement", null]];
   $("#tabs").innerHTML = T.map(([k, l, n, nn]) => `<button class="tab ${tab === k ? "on" : ""}" data-tab="${k}" type="button">${l}${n !== null ? `<span class="n ${nn ? "new" : ""}">${nn ? nn + " nouv." : n}</span>` : ""}</button>`).join("");
 }
 function filtersHtml(kind) {
@@ -875,25 +874,6 @@ function recruitView() {
     </div>
   </div>`;
 }
-// Ce que l'assistant Claude voit de l'application (envoyé à chaque question).
-function contexteClaude() {
-  const L = [], list = allOffers(), auj = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
-  const ligne = o => [o.id, CATS[o.cat]?.label || o.cat, o.titre, o.acheteur, o.ville, o.km != null ? o.km + " km de Brignoles" : "",
-    o.limite ? "limite " + fmtDT(o.limite) : "", o.montant ? o.montant.toLocaleString("fr-FR") + " € HT" : "", o.hab ? "habilitation requise" : "",
-    "pertinence " + score(o) + "/100", "statut : " + statusOf(o.id), o.resume ? "résumé : " + o.resume : "", o.email ? "e-mail : " + o.email : ""].filter(Boolean).join(" · ");
-  L.push("Date du jour : " + auj + ".");
-  L.push("Coordonnées d'Helix : " + coordBlock().replace(/\n/g, " | "));
-  const ouvertes = list.filter(o => o.kind === "ao" && !isClosed(o)).sort((a, b) => score(b) - score(a)).slice(0, 80);
-  L.push("\nAPPELS D'OFFRES OUVERTS (" + ouvertes.length + ") :"); ouvertes.forEach(o => L.push("- " + ligne(o) + (o.dep === "13" ? " · Bouches-du-Rhône" : "")));
-  const suivi = Object.values(decisions).filter(d => d.status !== "rejected");
-  L.push("\nSUIVI DES RÉPONSES (" + suivi.length + ") :"); suivi.forEach(d => { const o = findOffer(d.offre_id) || d.offre || {}; L.push("- " + (o.titre || d.offre_id) + " · " + (o.acheteur || "") + " · statut " + d.status + (d.note ? " · note : " + d.note : "") + (o.limite ? " · limite " + fmtDT(o.limite) : "")); });
-  const rej = Object.values(decisions).filter(d => d.status === "rejected").slice(-30);
-  if (rej.length) { L.push("\nOFFRES REJETÉES (" + rej.length + " dernières) :"); rej.forEach(d => L.push("- " + ((findOffer(d.offre_id) || d.offre || {}).titre || d.offre_id) + (d.reason ? " · motif : " + d.reason : ""))); }
-  const pr = list.filter(o => o.kind === "prospect" && statusOf(o.id) === "todo").slice(0, 40);
-  L.push("\nACHETEURS À DÉMARCHER (" + pr.length + " affichés) :"); pr.forEach(o => L.push("- " + ligne(o) + (o.titulaire ? " · titulaire : " + o.titulaire : "")));
-  L.push("\nAutres listes : " + etabs.length + " établissements et " + pistes.length + " pistes gardiennage (non détaillés ici).");
-  return L.join("\n");
-}
 function render() {
   renderKpis(); renderTabs();
   const v = $("#view");
@@ -903,7 +883,6 @@ function render() {
   else if (tab === "suivi") v.innerHTML = suiviView();
   else if (tab === "messages") v.innerHTML = messagesView();
   else if (tab === "sources") v.innerHTML = sourcesView();
-  else if (tab === "claude") v.replaceChildren(claudeView(contexteClaude));
   else v.innerHTML = recruitView();
 }
 
@@ -1106,7 +1085,7 @@ function handleHash() {
     const id = h.slice(6), o = findOffer(id); if (!o) return;
     tab = o.kind === "ao" ? (o.dep === "13" ? "ao13" : "ao") : o.kind === "etab" ? "etab" : o.kind === "piste" ? "piste" : "prospect"; F.st = "all"; F.cat = "all"; F.q = ""; if (o.kind === "etab" || o.kind === "piste") { FX().st = "all"; FX().q = o.titre; } render();
     const el = document.getElementById("card-" + id); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2500); }
-  } else if (["ao", "ao13", "prospect", "etab", "piste", "suivi", "messages", "sources", "recrutement", "claude"].includes(h)) { tab = h; render(); }
+  } else if (["ao", "ao13", "prospect", "etab", "piste", "suivi", "messages", "sources", "recrutement"].includes(h)) { tab = h; render(); }
 }
 window.addEventListener("hashchange", handleHash);
 

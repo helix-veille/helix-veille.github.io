@@ -193,28 +193,3 @@ footer{margin-top:40px;color:var(--dim);font-size:12px;line-height:1.6;border-to
 .qask input{width:15px!important;height:15px!important;padding:0!important;margin:0!important;accent-color:var(--gold)}
 .fld.asked input:not([data-ask]),.fld.asked select,.fld.asked textarea,.fld.asked .qchecks{opacity:.35;pointer-events:none}
 
-/* Onglet Claude */
-.ai{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line2);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px}
-.ai-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-.ai-tete h2{margin:4px 0 2px}
-.ai-fil{min-height:280px;max-height:62vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px}
-.ai-vide{margin:auto;text-align:center;color:var(--muted);max-width:620px;line-height:1.6}
-.ai-sugg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
-.ai-msg{display:flex;flex-direction:column;gap:4px;max-width:86%}
-.ai-msg.moi{align-self:flex-end;align-items:flex-end}
-.ai-msg.lui{align-self:flex-start;align-items:flex-start}
-.ai-bulle{padding:11px 14px;border-radius:16px;line-height:1.55;font-size:14.5px;color:var(--text);word-wrap:break-word}
-.ai-msg.moi .ai-bulle{background:rgba(193,144,86,.16);border:1px solid rgba(193,144,86,.45);border-bottom-right-radius:4px}
-.ai-msg.lui .ai-bulle{background:var(--bg2);border:1px solid var(--line);border-bottom-left-radius:4px}
-.ai-bulle p{margin:0 0 8px} .ai-bulle p:last-child{margin:0}
-.ai-bulle ul{margin:4px 0 8px;padding-left:20px}
-.ai-copy{opacity:.7} .ai-copy:hover{opacity:1}
-.ai-attente{display:flex;gap:5px;padding:14px 16px}
-.ai-attente i{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:aiPoint 1.2s infinite ease-in-out}
-.ai-attente i:nth-child(2){animation-delay:.15s} .ai-attente i:nth-child(3){animation-delay:.3s}
-@keyframes aiPoint{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-.ai-ligne{display:flex;gap:10px;align-items:flex-end}
-.ai-ligne textarea,.ai-ligne input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;color:var(--text);font:inherit;font-size:14.5px;outline:none;resize:vertical;min-height:46px}
-.ai-ligne textarea:focus,.ai-ligne input:focus{border-color:var(--gold)}
-.ai [hidden]{display:none!important}
-@media (max-width:640px){.ai{padding:14px}.ai-msg{max-width:96%}.ai-ligne{flex-direction:column;align-items:stretch}}
