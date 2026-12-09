@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-03T11:55:08.397Z",
+ "maj": "2026-12-09T08:44:40.927Z",
  "offres": {
   "26-104009": {
    "id": "26-104009",
@@ -246,6 +246,33 @@
     "msecu"
    ],
    "first_seen": "2026-11-24T04:43:45.435Z"
+  },
+  "26-118910": {
+   "id": "26-118910",
+   "kind": "ao",
+   "source": "boamp",
+   "cat": "gardiennage",
+   "titre": "prestations de sécurité des bâtiments et des évènements communautaires",
+   "acheteur": "Dracénie Provence Verdon Agglomération",
+   "ville": "Var",
+   "dep": "83",
+   "km": null,
+   "limite": "2027-01-12T12:00:00+00:00",
+   "parution": "2026-12-09",
+   "proc": "Procédure Ouverte",
+   "email": "cadmarches@dracenie.com",
+   "email2": "",
+   "tel": "",
+   "plateforme": "https://v2.marches-securises.fr/entreprise/?module=consultation|details&cle_dce=1796803657fjp7jbuvs983",
+   "avis": "https://www.boamp.fr/pages/avis/?q=idweb:26-118910",
+   "resume": "",
+   "montant": null,
+   "duree": null,
+   "hab": true,
+   "aussi": [
+    "msecu"
+   ],
+   "first_seen": "2026-12-09T08:44:40.927Z"
   }
  }
 }
