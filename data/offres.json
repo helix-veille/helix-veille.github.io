@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-09T08:44:40.927Z",
+ "maj": "2026-12-10T04:44:10.661Z",
  "offres": {
   "26-104009": {
    "id": "26-104009",
@@ -273,6 +273,30 @@
     "msecu"
    ],
    "first_seen": "2026-12-09T08:44:40.927Z"
+  },
+  "26-118729": {
+   "id": "26-118729",
+   "kind": "ao",
+   "source": "boamp",
+   "cat": "gardiennage",
+   "titre": "Prestations de gardiennage et de maintenance des parcs de stationnement du village du Castellet",
+   "acheteur": "Mairie du Castellet",
+   "ville": "Le Castellet",
+   "dep": "83",
+   "km": 55,
+   "limite": "2027-01-11T15:00:00+00:00",
+   "parution": "2026-12-10",
+   "proc": "Procédure Ouverte",
+   "email": "marches.publics@ville-lecastellet.fr",
+   "email2": "",
+   "tel": "0494985791",
+   "plateforme": "http://ville-lecastellet.fr/marchespublics",
+   "avis": "https://www.boamp.fr/pages/avis/?q=idweb:26-118729",
+   "resume": "Les prestations concernées par le présent marché sont des prestations de gardiennage et de maintenance des parcs de stationnement du village, réparties en quatre périodes dont le détail figure dans le cahier des clauses particulières (CCP)",
+   "montant": 800000,
+   "duree": "120 mois",
+   "hab": false,
+   "first_seen": "2026-12-10T04:44:10.661Z"
   }
  }
 }
