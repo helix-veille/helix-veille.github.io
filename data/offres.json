@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-10T04:44:10.661Z",
+ "maj": "2026-12-13T09:51:55.009Z",
  "offres": {
   "26-104009": {
    "id": "26-104009",
@@ -297,6 +297,30 @@
    "duree": "120 mois",
    "hab": false,
    "first_seen": "2026-12-10T04:44:10.661Z"
+  },
+  "26-119837": {
+   "id": "26-119837",
+   "kind": "ao",
+   "source": "boamp",
+   "cat": "incendie",
+   "titre": "Prestations de prévention incendie, d’interventions sur sinistres et de gestion d’alarmes sur les sites pyrotechniques de Toulon et Tourris de l’Etablissement principal Munitions Provence Méditerranée",
+   "acheteur": "Plate-forme commissariat Sud",
+   "ville": "Toulon",
+   "dep": "83",
+   "km": 50,
+   "limite": "2026-12-28T16:00:00+00:00",
+   "parution": "2026-12-13",
+   "proc": "Procédure Ouverte",
+   "email": "pfc-sud-gard.ach.fct@intradef.gouv.fr",
+   "email2": "margaret.judd@intradef.gouv.fr",
+   "tel": "0422434701",
+   "plateforme": "https://www.marches-publics.gouv.fr",
+   "avis": "https://www.boamp.fr/pages/avis/?q=idweb:26-119837",
+   "resume": "Marché composite qui s’exécute en partie sous la forme d’un marché constitué de prestations continues, et en partie sous la forme d’un accord cadre pour des prestations à la demande. La description de la nature et de la quantité des prestations du projet de marché sont renseignées au 3.1 et 3.3 supra. L'heure limite de réception des offres est fixée à 16h00 et l'heure limite de demande d’informations complémentaires ",
+   "montant": 3542693,
+   "duree": "180 jours",
+   "hab": true,
+   "first_seen": "2026-12-13T09:51:55.009Z"
   }
  }
 }
