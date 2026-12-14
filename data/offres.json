@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-13T09:51:55.009Z",
+ "maj": "2026-12-14T18:55:57.911Z",
  "offres": {
   "26-104009": {
    "id": "26-104009",
@@ -321,6 +321,30 @@
    "duree": "180 jours",
    "hab": true,
    "first_seen": "2026-12-13T09:51:55.009Z"
+  },
+  "26-120774": {
+   "id": "26-120774",
+   "kind": "ao",
+   "source": "boamp",
+   "cat": "medico",
+   "titre": "Location Et Maintenance De Postes De Teleassistance / Gestion Des Appels / Gardiennage Des Cles Et Detecteur De Fumee Pour Le Ccas De Frejus",
+   "acheteur": "Ccas de Fréjus",
+   "ville": "Fréjus",
+   "dep": "83",
+   "km": 75,
+   "limite": "2027-01-08T12:00:00+00:00",
+   "parution": "2026-12-14",
+   "proc": "Procédure Ouverte",
+   "email": "",
+   "email2": "",
+   "tel": "",
+   "plateforme": "https://www.marches-publics.info/mpiaws/index.cfm?fuseaction=dematent.login&type=Dce&Idm=1917217",
+   "avis": "https://www.boamp.fr/pages/avis/?q=idweb:26-120774",
+   "resume": "",
+   "montant": null,
+   "duree": null,
+   "hab": false,
+   "first_seen": "2026-12-14T18:55:57.911Z"
   }
  }
 }
